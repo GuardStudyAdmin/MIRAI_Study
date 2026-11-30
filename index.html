@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- ▼ GAS の Web アプリの URL(…/exec)は、次の行の content="…" の中だけを書き換える -->
+<meta name="gas-app-url" content="https://script.google.com/macros/s/AKfycbwXdmNLOpp8JwVaUETQ53U7VYAYVLM0IJ7OCsFQaEQhBA-skTAyKLKvXktXsqxgA7Ah/exec">
+<title>MIRAI Study</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #F5F7F6; font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", system-ui, sans-serif; }
+  #app { border: 0; width: 100%; height: 100%; display: block; }
+  #fallback { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 16px; font-size: 12px; color: #5B6863; text-align: center; background: rgba(245, 247, 246, .95); display: none; }
+  #fallback a { color: #2B7A6F; }
+  #wait { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; color: #5B6863; font-size: 15px; text-align: center; padding: 24px; line-height: 1.7; }
+  #wait.error { color: #B3412F; }
+</style>
+</head>
+<body>
+<div id="wait">読み込み中…</div>
+<iframe id="app" src="about:blank" title="MIRAI Study アンケート" allow="clipboard-write"></iframe>
+<div id="fallback">画面が表示されない場合は <a id="direct" href="#" target="_top">こちら</a> を開いてください。</div>
+<script>
+(function () {
+  // GUARD Study の入口と同じ構成。GAS の注意表示を出さないため、GAS の画面を iframe で表示する。
+  // このページには回答データも秘密の値も置かない。
+  var wait = document.getElementById('wait');
+  function fail(msg) { wait.className = 'error'; wait.textContent = msg; }
+  var meta = document.querySelector('meta[name="gas-app-url"]');
+  var base = meta ? meta.getAttribute('content').trim() : '';
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(base)) {
+    fail('ページの設定に誤りがあります(GAS の URL が正しく設定されていません)。研究事務局にご連絡ください。'); return;
+  }
+  var target = base + window.location.search;   // ?t=… をそのまま渡す
+  var ifm = document.getElementById('app');
+  ifm.addEventListener('load', function () { wait.style.display = 'none'; });
+  ifm.src = target;
+  document.getElementById('direct').href = target;
+  setTimeout(function () { document.getElementById('fallback').style.display = 'block'; }, 8000);
+})();
+</script>
+</body>
+</html>
