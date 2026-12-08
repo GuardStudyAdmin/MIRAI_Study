@@ -10,7 +10,7 @@
 <style>
   html, body { margin: 0; height: 100%; background: #F5F7F6; font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", system-ui, sans-serif; }
   #app { border: 0; width: 100%; height: 100%; display: block; }
-  /* 読み込み中の画面。8秒たっても表示されないときだけ、この中に直接開くリンクを出す(アンケートの画面の上には重ねない。2026-12-02) */
+  /* 読み込み中の画面。10秒たっても表示されないときだけ、この中に直接開くリンクを出す(アンケートの画面の上には重ねない。2026-12-02) */
   #wait { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #5B6863; font-size: 15px; text-align: center; padding: 24px; line-height: 1.7; background: #F5F7F6; }
   #fallback { display: none; margin-top: 16px; font-size: 14px; }
   #fallback a { color: #2B7A6F; font-weight: 700; }
@@ -37,8 +37,8 @@
   ifm.addEventListener('load', function () { loaded = true; wait.style.display = 'none'; });
   ifm.src = target;
   document.getElementById('direct').href = target;
-  // 8秒たっても読み込めないときだけ、読み込み中の画面の中に直接開くリンクを出す(表示できたあとは出さない)
-  setTimeout(function () { if (!loaded) document.getElementById('fallback').style.display = 'block'; }, 8000);
+  // 10秒たっても読み込めないときだけ、読み込み中の画面の中に直接開くリンクを出す(表示できたあとは出さない)
+  setTimeout(function () { if (!loaded) document.getElementById('fallback').style.display = 'block'; }, 10000);
 })();
 </script>
 </body>
