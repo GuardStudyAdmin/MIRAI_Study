@@ -10,22 +10,22 @@
 <style>
   html, body { margin: 0; height: 100%; background: #F5F7F6; font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", system-ui, sans-serif; }
   #app { border: 0; width: 100%; height: 100%; display: block; }
-  #fallback { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 16px; font-size: 12px; color: #5B6863; text-align: center; background: rgba(245, 247, 246, .95); display: none; }
-  #fallback a { color: #2B7A6F; }
-  #wait { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; color: #5B6863; font-size: 15px; text-align: center; padding: 24px; line-height: 1.7; }
+  /* 読み込み中の画面。8秒たっても表示されないときだけ、この中に直接開くリンクを出す(アンケートの画面の上には重ねない。2026-12-02) */
+  #wait { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #5B6863; font-size: 15px; text-align: center; padding: 24px; line-height: 1.7; background: #F5F7F6; }
+  #fallback { display: none; margin-top: 16px; font-size: 14px; }
+  #fallback a { color: #2B7A6F; font-weight: 700; }
   #wait.error { color: #B3412F; }
 </style>
 </head>
 <body>
-<div id="wait">読み込み中…</div>
-<iframe id="app" src="about:blank" title="MIRAI Study アンケート" allow="clipboard-write"></iframe>
-<div id="fallback">画面が表示されない場合は <a id="direct" href="#" target="_top">こちら</a> を開いてください。</div>
+<div id="wait"><div id="waitmsg">読み込み中…</div><div id="fallback">画面が表示されない場合は <a id="direct" href="#" target="_top">こちら</a> を開いてください。</div></div>
+<iframe id="app" title="MIRAI Study アンケート" allow="clipboard-write"></iframe>
 <script>
 (function () {
   // GUARD Study の入口と同じ構成。GAS の注意表示を出さないため、GAS の画面を iframe で表示する。
   // このページには回答データも秘密の値も置かない。
   var wait = document.getElementById('wait');
-  function fail(msg) { wait.className = 'error'; wait.textContent = msg; }
+  function fail(msg) { wait.className = 'error'; document.getElementById('waitmsg').textContent = msg; }
   var meta = document.querySelector('meta[name="gas-app-url"]');
   var base = meta ? meta.getAttribute('content').trim() : '';
   if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(base)) {
@@ -33,10 +33,12 @@
   }
   var target = base + window.location.search;   // ?t=… をそのまま渡す
   var ifm = document.getElementById('app');
-  ifm.addEventListener('load', function () { wait.style.display = 'none'; });
+  var loaded = false;
+  ifm.addEventListener('load', function () { loaded = true; wait.style.display = 'none'; });
   ifm.src = target;
   document.getElementById('direct').href = target;
-  setTimeout(function () { document.getElementById('fallback').style.display = 'block'; }, 8000);
+  // 8秒たっても読み込めないときだけ、読み込み中の画面の中に直接開くリンクを出す(表示できたあとは出さない)
+  setTimeout(function () { if (!loaded) document.getElementById('fallback').style.display = 'block'; }, 8000);
 })();
 </script>
 </body>
